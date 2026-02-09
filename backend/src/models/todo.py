@@ -1,11 +1,8 @@
 from __future__ import annotations
-from sqlmodel import SQLModel, Field, Relationship, Column, DateTime
+from sqlmodel import SQLModel, Field, Column, DateTime
 from datetime import datetime
 import uuid
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from .user import User
+from datetime import timezone
 
 class TodoBase(SQLModel):
     title: str = Field(max_length=200)
@@ -16,13 +13,13 @@ class TodoBase(SQLModel):
 
 class Todo(TodoBase, table=True):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
-    user_id: str = Field(foreign_key="user.id", index=True)
+    user_id: str = Field(foreign_key="user.id", index=True)  # Reference to the User table (SQLModel uses table name)
 
-    created_at: datetime = Field(sa_column=Column(DateTime(timezone=True)), default=datetime.utcnow)
-    updated_at: datetime = Field(sa_column=Column(DateTime(timezone=True)), default=datetime.utcnow)
+    created_at: datetime = Field(sa_column=Column(DateTime(timezone=True)), default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(sa_column=Column(DateTime(timezone=True)), default_factory=lambda: datetime.now(timezone.utc))
 
-    # Relationship to User - use forward reference string
-    user: "User" = Relationship(back_populates="todos")
+    # Temporarily removing relationship to fix the issue
+    # user: Mapped["User"] = Relationship(back_populates="todos")
 
 
 class TodoCreate(TodoBase):

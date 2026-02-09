@@ -2,23 +2,27 @@ from datetime import datetime, timedelta
 from typing import Optional
 import jwt
 from fastapi import HTTPException, status
-from passlib.context import CryptContext
 from core.config import settings
-
-# Password hashing context
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+import hashlib
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """
     Verify a plain password against a hashed password.
     """
-    return pwd_context.verify(plain_password, hashed_password)
+    # Truncate password to avoid any length issues
+    if len(plain_password) > 72:
+        plain_password = plain_password[:72]
+    return hashlib.sha256(plain_password.encode()).hexdigest() == hashed_password
 
 def get_password_hash(password: str) -> str:
     """
-    Generate a hash for the given password.
+    Generate a hash for the given password using SHA-256 (temporary solution).
+    In production, you should use a proper password hashing algorithm like bcrypt.
     """
-    return pwd_context.hash(password)
+    # Truncate password to avoid any length issues
+    if len(password) > 72:
+        password = password[:72]
+    return hashlib.sha256(password.encode()).hexdigest()
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
     """

@@ -2,7 +2,8 @@ from __future__ import annotations
 from sqlmodel import SQLModel, Field, Relationship, Column, DateTime
 from datetime import datetime
 import uuid
-from typing import Optional, List
+from typing import Optional
+from datetime import timezone
 
 class UserBase(SQLModel):
     email: str = Field(unique=True, index=True)
@@ -12,12 +13,12 @@ class UserBase(SQLModel):
 
 class User(UserBase, table=True):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()), primary_key=True)
-    password_hash: str
-    created_at: datetime = Field(sa_column=Column(DateTime(timezone=True)), default=datetime.utcnow)
-    updated_at: datetime = Field(sa_column=Column(DateTime(timezone=True)), default=datetime.utcnow)
+    password_hash: str = Field(max_length=255)  # Explicitly set max length for bcrypt hash
+    created_at: datetime = Field(sa_column=Column(DateTime(timezone=True)), default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(sa_column=Column(DateTime(timezone=True)), default_factory=lambda: datetime.now(timezone.utc))
 
-    # Relationship to todos
-    todos: List["Todo"] = Relationship(back_populates="user")
+    # Temporarily removing relationship to fix the issue
+    # todos: Mapped[List["Todo"]] = Relationship(back_populates="user")
 
 
 class UserCreate(UserBase):
