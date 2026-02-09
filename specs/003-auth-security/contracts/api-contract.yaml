@@ -1,0 +1,375 @@
+# API Contract: Authentication Endpoints
+
+## Overview
+
+This document defines the API contracts for authentication endpoints in the Todo Web App, specifying request/response formats and security requirements.
+
+## Authentication Endpoints
+
+### POST /api/auth/signup
+
+**Description**: Register a new user account
+
+**Request**:
+- Method: `POST`
+- Endpoint: `/api/auth/signup`
+- Headers: `Content-Type: application/json`
+- Body:
+  ```json
+  {
+    "email": "user@example.com",
+    "name": "John Doe",
+    "password": "securePassword123"
+  }
+  ```
+
+**Response**:
+- Success: `200 OK`
+  ```json
+  {
+    "user": {
+      "id": "user-id-uuid",
+      "email": "user@example.com",
+      "name": "John Doe",
+      "createdAt": "2023-01-01T00:00:00Z"
+    },
+    "token": "jwt-token-string",
+    "tokenType": "Bearer"
+  }
+  ```
+- Validation Error: `400 Bad Request`
+  ```json
+  {
+    "error": "Validation failed",
+    "details": {
+      "email": "Invalid email format",
+      "password": "Password must be at least 8 characters"
+    }
+  }
+  ```
+- Duplicate Email: `409 Conflict`
+  ```json
+  {
+    "error": "Email already registered"
+  }
+  ```
+
+### POST /api/auth/signin
+
+**Description**: Authenticate user and return JWT token
+
+**Request**:
+- Method: `POST`
+- Endpoint: `/api/auth/signin`
+- Headers: `Content-Type: application/json`
+- Body:
+  ```json
+  {
+    "email": "user@example.com",
+    "password": "securePassword123"
+  }
+  ```
+
+**Response**:
+- Success: `200 OK`
+  ```json
+  {
+    "user": {
+      "id": "user-id-uuid",
+      "email": "user@example.com",
+      "name": "John Doe"
+    },
+    "token": "jwt-token-string",
+    "tokenType": "Bearer"
+  }
+  ```
+- Unauthorized: `401 Unauthorized`
+  ```json
+  {
+    "error": "Invalid email or password"
+  }
+  ```
+
+### POST /api/auth/signout
+
+**Description**: Invalidate current user session
+
+**Request**:
+- Method: `POST`
+- Endpoint: `/api/auth/signout`
+- Headers:
+  - `Content-Type: application/json`
+  - `Authorization: Bearer jwt-token-string`
+
+**Response**:
+- Success: `200 OK`
+  ```json
+  {
+    "success": true,
+    "message": "Successfully signed out"
+  }
+  ```
+- Unauthorized: `401 Unauthorized`
+  ```json
+  {
+    "error": "Invalid or expired token"
+  }
+  ```
+
+## Protected Task Endpoints
+
+### GET /api/v1/tasks
+
+**Description**: Retrieve tasks for authenticated user
+
+**Request**:
+- Method: `GET`
+- Endpoint: `/api/v1/tasks`
+- Headers: `Authorization: Bearer jwt-token-string`
+
+**Response**:
+- Success: `200 OK`
+  ```json
+  [
+    {
+      "id": 1,
+      "title": "Task 1",
+      "description": "Description of task 1",
+      "completed": false,
+      "userId": "user-id-uuid",
+      "createdAt": "2023-01-01T00:00:00Z",
+      "updatedAt": "2023-01-01T00:00:00Z"
+    }
+  ]
+  ```
+- Unauthorized: `401 Unauthorized`
+  ```json
+  {
+    "error": "Invalid or expired token"
+  }
+  ```
+
+### POST /api/v1/tasks
+
+**Description**: Create a new task for authenticated user
+
+**Request**:
+- Method: `POST`
+- Endpoint: `/api/v1/tasks`
+- Headers:
+  - `Content-Type: application/json`
+  - `Authorization: Bearer jwt-token-string`
+- Body:
+  ```json
+  {
+    "title": "New Task",
+    "description": "Description of new task",
+    "completed": false
+  }
+  ```
+
+**Response**:
+- Success: `201 Created`
+  ```json
+  {
+    "id": 1,
+    "title": "New Task",
+    "description": "Description of new task",
+    "completed": false,
+    "userId": "user-id-uuid",
+    "createdAt": "2023-01-01T00:00:00Z",
+    "updatedAt": "2023-01-01T00:00:00Z"
+  }
+  ```
+- Unauthorized: `401 Unauthorized`
+  ```json
+  {
+    "error": "Invalid or expired token"
+  }
+  ```
+- Validation Error: `400 Bad Request`
+  ```json
+  {
+    "error": "Validation failed",
+    "details": {
+      "title": "Title is required"
+    }
+  }
+  ```
+
+### GET /api/v1/tasks/{taskId}
+
+**Description**: Retrieve a specific task by ID
+
+**Request**:
+- Method: `GET`
+- Endpoint: `/api/v1/tasks/{taskId}`
+- Headers: `Authorization: Bearer jwt-token-string`
+
+**Response**:
+- Success: `200 OK`
+  ```json
+  {
+    "id": 1,
+    "title": "Task 1",
+    "description": "Description of task 1",
+    "completed": false,
+    "userId": "user-id-uuid",
+    "createdAt": "2023-01-01T00:00:00Z",
+    "updatedAt": "2023-01-01T00:00:00Z"
+  }
+  ```
+- Unauthorized: `401 Unauthorized`
+  ```json
+  {
+    "error": "Invalid or expired token"
+  }
+  ```
+- Forbidden: `403 Forbidden`
+  ```json
+  {
+    "error": "Access denied: You don't own this task"
+  }
+  ```
+- Not Found: `404 Not Found`
+  ```json
+  {
+    "error": "Task not found"
+  }
+  ```
+
+### PUT /api/v1/tasks/{taskId}
+
+**Description**: Update a specific task by ID
+
+**Request**:
+- Method: `PUT`
+- Endpoint: `/api/v1/tasks/{taskId}`
+- Headers:
+  - `Content-Type: application/json`
+  - `Authorization: Bearer jwt-token-string`
+- Body:
+  ```json
+  {
+    "title": "Updated Task",
+    "description": "Updated description",
+    "completed": true
+  }
+  ```
+
+**Response**:
+- Success: `200 OK`
+  ```json
+  {
+    "id": 1,
+    "title": "Updated Task",
+    "description": "Updated description",
+    "completed": true,
+    "userId": "user-id-uuid",
+    "createdAt": "2023-01-01T00:00:00Z",
+    "updatedAt": "2023-01-02T00:00:00Z"
+  }
+  ```
+- Unauthorized: `401 Unauthorized`
+  ```json
+  {
+    "error": "Invalid or expired token"
+  }
+  ```
+- Forbidden: `403 Forbidden`
+  ```json
+  {
+    "error": "Access denied: You don't own this task"
+  }
+  ```
+- Not Found: `404 Not Found`
+  ```json
+  {
+    "error": "Task not found"
+  }
+  ```
+
+### DELETE /api/v1/tasks/{taskId}
+
+**Description**: Delete a specific task by ID
+
+**Request**:
+- Method: `DELETE`
+- Endpoint: `/api/v1/tasks/{taskId}`
+- Headers: `Authorization: Bearer jwt-token-string`
+
+**Response**:
+- Success: `200 OK`
+  ```json
+  {
+    "message": "Task deleted successfully"
+  }
+  ```
+- Unauthorized: `401 Unauthorized`
+  ```json
+  {
+    "error": "Invalid or expired token"
+  }
+  ```
+- Forbidden: `403 Forbidden`
+  ```json
+  {
+    "error": "Access denied: You don't own this task"
+  }
+  ```
+- Not Found: `404 Not Found`
+  ```json
+  {
+    "error": "Task not found"
+  }
+  ```
+
+### PATCH /api/v1/tasks/{taskId}/completion
+
+**Description**: Toggle the completion status of a task
+
+**Request**:
+- Method: `PATCH`
+- Endpoint: `/api/v1/tasks/{taskId}/completion`
+- Headers: `Authorization: Bearer jwt-token-string`
+
+**Response**:
+- Success: `200 OK`
+  ```json
+  {
+    "id": 1,
+    "title": "Task 1",
+    "description": "Description of task 1",
+    "completed": true,
+    "userId": "user-id-uuid",
+    "createdAt": "2023-01-01T00:00:00Z",
+    "updatedAt": "2023-01-02T00:00:00Z"
+  }
+  ```
+- Unauthorized: `401 Unauthorized`
+  ```json
+  {
+    "error": "Invalid or expired token"
+  }
+  ```
+- Forbidden: `403 Forbidden`
+  ```json
+  {
+    "error": "Access denied: You don't own this task"
+  }
+  ```
+- Not Found: `404 Not Found`
+  ```json
+  {
+    "error": "Task not found"
+  }
+  ```
+
+## Security Requirements
+
+- All endpoints except `/api/auth/signup` and `/api/auth/signin` require a valid JWT token in the `Authorization` header
+- Tokens must be prefixed with `Bearer `
+- Invalid or expired tokens return `401 Unauthorized`
+- Unauthorized access to resources owned by other users returns `403 Forbidden`
+- JWT tokens expire after 7 days as configured in the Better Auth system
+- All user-sensitive operations must verify the user ID from the token matches the resource owner
