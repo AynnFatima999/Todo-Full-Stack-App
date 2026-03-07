@@ -77,7 +77,7 @@ frontend/              # Next.js frontend
 Create a `.env` file in the root directory with the following variables:
 
 ```
-DATABASE_URL=postgresql://username:password@localhost:5432/todo_app
+DATABASE_URL=""
 SECRET_KEY=your-secret-key-here-change-in-production
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
